@@ -1,58 +1,83 @@
-# La mesure du temps dans l'Antiquité
+# Measuring time in Antiquity
 
-Site statique d'un TPE de première S sur la mesure du temps pendant l'Antiquité (calendriers,
-gnomons, cadrans solaires, clepsydres). En ligne sur <https://mesure-du-temps.julsql.fr>.
+Static website of a French high-school research project (TPE, _première S_) on how time was measured
+in Antiquity: calendars, gnomons, sundials and water clocks (clepsydrae). The site content is in
+French. Live at <https://mesure-du-temps.julsql.fr>.
 
-HTML et CSS uniquement, sans étape de build, sans backend ni base de données. Le thème reprend
-celui du site d'origine (e-monsite). Seule exception au « zéro JavaScript » : `assets/js/album.js`
-(15 lignes) pour naviguer au clavier (← → Échap) dans la visionneuse de l'album.
-
-## Aperçu
+## Preview
 
 <p align="center">
-  <img src="docs/screenshots/home.jpg" alt="Page d'accueil" width="49%">
-  <img src="docs/screenshots/clepsydres.jpg" alt="Article « Les clepsydres »" width="49%">
+  <img src="docs/screenshots/home.jpg" alt="Home page" width="49%">
+  <img src="docs/screenshots/clepsydres.jpg" alt="Water clocks article" width="49%">
 </p>
 
-## Structure
+## Features
+
+- Articles on the measurement of the year (lunar, lunisolar and solar calendars) and of the day
+  (sundials, water clocks), plus notions of physics
+- Photo album with a CSS-only lightbox (`:target`), navigable with the keyboard (← → Esc)
+- Quiz corrected in pure CSS (`:has` + `:checked`)
+- Video, bibliography, contact and custom 404 pages
+- SEO metadata (titles, descriptions, Open Graph, JSON-LD, sitemap), checked by tests
+
+## Stack
+
+HTML and CSS only: no build step, no backend, no database. The theme reproduces the one of the
+original site (e-monsite). The only JavaScript of the site itself is `assets/js/album.js` (15 lines)
+for keyboard navigation in the album; page views are counted with Umami. The site is served by nginx
+in a Docker container.
+
+## Prerequisites
+
+- Docker with Compose, to run the site
+- Python 3, to run the tests
+- Node.js, to format the sources
+
+## Run locally
+
+```sh
+docker compose -f docker-compose-local.yml up --build   # http://localhost:8012
+```
+
+Links are absolute from the root (`/assets/...`): the site must be served over HTTP, it does not open
+correctly with `file://`.
+
+## Tests and formatting
+
+```sh
+python3 -m unittest discover -s tests                # SEO checks (titles, meta, OG, JSON-LD, sitemap)
+npx prettier --write "public/**/*.{html,css,js}"     # formatting (100 columns)
+```
+
+## Project structure
 
 ```
-public/                      racine servie par nginx
-├── index.html               accueil
+public/                      root served by nginx
+├── index.html               home page
 ├── notions-de-physique.html
-├── mesure-de-l-annee/       partie I : calendriers lunaires, luni-solaires, solaires
-├── mesure-de-la-journee/    partie II : horloges solaires, horloges à eau
-├── album.html               galerie photo (visionneuse en CSS, `:target`)
+├── mesure-de-l-annee/       part I: lunar, lunisolar and solar calendars
+├── mesure-de-la-journee/    part II: sundials, water clocks
+├── album.html               photo gallery (CSS lightbox, `:target`)
 ├── video.html
-├── quiz.html                quiz corrigé en CSS (`:has` + `:checked`)
+├── quiz.html                quiz corrected in CSS (`:has` + `:checked`)
 ├── bibliographie.html
 ├── contact.html
 ├── 404.html
 └── assets/
     ├── css/
-    │   ├── base.css         polices, variables du thème, reset, typographie
-    │   ├── layout.css       barre du haut, bannière, contenu, menu latéral, pied de page
-    │   └── components.css   fil d'Ariane, figures, colonnes, cartes, galerie, quiz…
-    ├── fonts/               Roboto, Droid Serif, Courgette (auto-hébergées)
-    ├── js/album.js          navigation clavier de la visionneuse
+    │   ├── base.css         fonts, theme variables, reset, typography
+    │   ├── layout.css       top bar, banner, content, side menu, footer
+    │   └── components.css   breadcrumb, figures, columns, cards, gallery, quiz…
+    ├── fonts/               Roboto, Droid Serif, Courgette (self-hosted)
+    ├── js/album.js          keyboard navigation of the lightbox
     └── images/
 ```
 
-La barre du haut, le menu latéral et le pied de page sont dupliqués dans chaque page : une modification
-du menu doit être reportée dans tous les fichiers HTML.
+The top bar, side menu and footer are duplicated in every page: a menu change has to be made in all
+HTML files.
 
-## Développement
+## Deployment
 
-```sh
-docker compose -f docker-compose-local.yml up --build   # http://localhost:8012
-npx prettier --write "public/**/*.{html,css,js}"          # formatage (100 colonnes)
-python3 -m unittest discover -s tests                     # contrôles SEO (titres, meta, OG, JSON-LD, sitemap)
-```
-
-Les liens sont absolus depuis la racine (`/assets/...`) : le site doit être servi par un serveur
-HTTP, il ne s'ouvre pas correctement en `file://`.
-
-## Déploiement
-
-Un push sur `main` construit l'image nginx et la pousse sur `ghcr.io/julsql/mesure-du-temps`
-(`.github/workflows/docker.yml`), puis notifie Keel qui redéploie le Deployment k3s.
+A push to `main` (or a manual run of `.github/workflows/docker.yml`) runs the tests, builds the nginx
+image, pushes it to `ghcr.io/julsql/mesure-du-temps`, then notifies Keel, which redeploys the k3s
+Deployment.
