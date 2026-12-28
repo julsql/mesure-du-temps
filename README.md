@@ -18,6 +18,8 @@ French.
 - Quiz corrected in pure CSS
 - SEO metadata checked by tests
 
+Conventions for changes: [docs/editing.md](docs/editing.md).
+
 ## Getting started
 
 ### Prerequisites
