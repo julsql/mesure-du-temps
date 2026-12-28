@@ -1,58 +1,54 @@
-# La mesure du temps dans l'Antiquité
+# Measuring time in Antiquity
 
-Site statique d'un TPE de première S sur la mesure du temps pendant l'Antiquité (calendriers,
-gnomons, cadrans solaires, clepsydres). En ligne sur <https://mesure-du-temps.julsql.fr>.
+Static website (HTML and CSS only, served by nginx) of a French high-school research project on how
+time was measured in Antiquity: calendars, gnomons, sundials and water clocks. The content is in
+French.
 
-HTML et CSS uniquement, sans étape de build, sans backend ni base de données. Le thème reprend
-celui du site d'origine (e-monsite). Seule exception au « zéro JavaScript » : `assets/js/album.js`
-(15 lignes) pour naviguer au clavier (← → Échap) dans la visionneuse de l'album.
-
-## Aperçu
+> [mesure-du-temps.julsql.fr](https://mesure-du-temps.julsql.fr)
 
 <p align="center">
-  <img src="docs/screenshots/home.jpg" alt="Page d'accueil" width="49%">
-  <img src="docs/screenshots/clepsydres.jpg" alt="Article « Les clepsydres »" width="49%">
+  <img src="docs/screenshots/home.jpg" alt="Home page" width="49%">
+  <img src="docs/screenshots/clepsydres.jpg" alt="Water clocks article" width="49%">
 </p>
 
-## Structure
+## Features
 
-```
-public/                      racine servie par nginx
-├── index.html               accueil
-├── notions-de-physique.html
-├── mesure-de-l-annee/       partie I : calendriers lunaires, luni-solaires, solaires
-├── mesure-de-la-journee/    partie II : horloges solaires, horloges à eau
-├── album.html               galerie photo (visionneuse en CSS, `:target`)
-├── video.html
-├── quiz.html                quiz corrigé en CSS (`:has` + `:checked`)
-├── bibliographie.html
-├── contact.html
-├── 404.html
-└── assets/
-    ├── css/
-    │   ├── base.css         polices, variables du thème, reset, typographie
-    │   ├── layout.css       barre du haut, bannière, contenu, menu latéral, pied de page
-    │   └── components.css   fil d'Ariane, figures, colonnes, cartes, galerie, quiz…
-    ├── fonts/               Roboto, Droid Serif, Courgette (auto-hébergées)
-    ├── js/album.js          navigation clavier de la visionneuse
-    └── images/
+- Articles on the measurement of the year and of the day, plus notions of physics
+- Photo album with a CSS lightbox, navigable with the keyboard
+- Quiz corrected in pure CSS
+- SEO metadata checked by tests
+
+Conventions for changes: [docs/editing.md](docs/editing.md).
+
+## Getting started
+
+### Prerequisites
+
+Docker with Compose; Python 3 for the tests; Node.js for formatting.
+
+### Installation
+
+```sh
+git clone https://github.com/julsql/mesure-du-temps.git
+cd mesure-du-temps
 ```
 
-La barre du haut, le menu latéral et le pied de page sont dupliqués dans chaque page : une modification
-du menu doit être reportée dans tous les fichiers HTML.
-
-## Développement
+### Run
 
 ```sh
 docker compose -f docker-compose-local.yml up --build   # http://localhost:8012
-npx prettier --write "public/**/*.{html,css,js}"          # formatage (100 colonnes)
-python3 -m unittest discover -s tests                     # contrôles SEO (titres, meta, OG, JSON-LD, sitemap)
 ```
 
-Les liens sont absolus depuis la racine (`/assets/...`) : le site doit être servi par un serveur
-HTTP, il ne s'ouvre pas correctement en `file://`.
+The site must be served over HTTP (links are absolute), not opened with `file://`. The menu and footer
+are duplicated in every HTML page: change them in all files.
 
-## Déploiement
+## Tests
 
-Un push sur `main` construit l'image nginx et la pousse sur `ghcr.io/julsql/mesure-du-temps`
-(`.github/workflows/docker.yml`), puis notifie Keel qui redéploie le Deployment k3s.
+```sh
+python3 -m unittest discover -s tests                # SEO checks
+npx prettier --write "public/**/*.{html,css,js}"     # formatting
+```
+
+## Deployment
+
+A push to `main` runs the tests, pushes the image to GHCR and **redeploys production** on k3s.
