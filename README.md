@@ -1,10 +1,10 @@
 # Measuring time in Antiquity
 
-Static website of a French high-school research project (TPE, _première S_) on how time was measured
-in Antiquity: calendars, gnomons, sundials and water clocks (clepsydrae). The site content is in
-French. Live at <https://mesure-du-temps.julsql.fr>.
+Static website (HTML and CSS only, served by nginx) of a French high-school research project on how
+time was measured in Antiquity: calendars, gnomons, sundials and water clocks. The content is in
+French.
 
-## Preview
+> [mesure-du-temps.julsql.fr](https://mesure-du-temps.julsql.fr)
 
 <p align="center">
   <img src="docs/screenshots/home.jpg" alt="Home page" width="49%">
@@ -13,50 +13,40 @@ French. Live at <https://mesure-du-temps.julsql.fr>.
 
 ## Features
 
-- Articles on the measurement of the year (lunar, lunisolar and solar calendars) and of the day
-  (sundials, water clocks), plus notions of physics
-- Photo album with a CSS-only lightbox (`:target`), navigable with the keyboard (← → Esc)
-- Quiz corrected in pure CSS (`:has` + `:checked`)
-- Video, bibliography, contact and custom 404 pages
-- SEO metadata (titles, descriptions, Open Graph, JSON-LD, sitemap), checked by tests
+- Articles on the measurement of the year and of the day, plus notions of physics
+- Photo album with a CSS lightbox, navigable with the keyboard
+- Quiz corrected in pure CSS
+- SEO metadata checked by tests
 
-## Stack
+## Getting started
 
-HTML and CSS only: no build step, no backend, no database. The theme reproduces the one of the
-original site (e-monsite). The only JavaScript of the site itself is `assets/js/album.js` (15 lines)
-for keyboard navigation in the album; page views are counted with Umami. The site is served by nginx
-in a Docker container.
+### Prerequisites
 
-## Prerequisites
+Docker with Compose; Python 3 for the tests; Node.js for formatting.
 
-- Docker with Compose, to run the site
-- Python 3, to run the tests
-- Node.js, to format the sources
+### Installation
 
-## Run locally
+```sh
+git clone https://github.com/julsql/mesure-du-temps.git
+cd mesure-du-temps
+```
+
+### Run
 
 ```sh
 docker compose -f docker-compose-local.yml up --build   # http://localhost:8012
 ```
 
-Links are absolute from the root (`/assets/...`): the site must be served over HTTP, it does not open
-correctly with `file://`.
+The site must be served over HTTP (links are absolute), not opened with `file://`. The menu and footer
+are duplicated in every HTML page: change them in all files.
 
-## Tests and formatting
+## Tests
 
 ```sh
-python3 -m unittest discover -s tests                # SEO checks (titles, meta, OG, JSON-LD, sitemap)
-npx prettier --write "public/**/*.{html,css,js}"     # formatting (100 columns)
+python3 -m unittest discover -s tests                # SEO checks
+npx prettier --write "public/**/*.{html,css,js}"     # formatting
 ```
-
-## Editing the site
-
-nginx serves `public/`. The styles are split into base, layout and components in
-`public/assets/css/`, and the fonts are self-hosted. The top bar, side menu and footer are duplicated
-in every page: a menu change has to be made in all HTML files.
 
 ## Deployment
 
-A push to `main` (or a manual run of `.github/workflows/docker.yml`) runs the tests, builds the nginx
-image, pushes it to `ghcr.io/julsql/mesure-du-temps`, then notifies Keel, which redeploys the k3s
-Deployment.
+A push to `main` runs the tests, pushes the image to GHCR and **redeploys production** on k3s.
