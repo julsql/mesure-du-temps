@@ -49,32 +49,11 @@ python3 -m unittest discover -s tests                # SEO checks (titles, meta,
 npx prettier --write "public/**/*.{html,css,js}"     # formatting (100 columns)
 ```
 
-## Project structure
+## Editing the site
 
-```
-public/                      root served by nginx
-├── index.html               home page
-├── notions-de-physique.html
-├── mesure-de-l-annee/       part I: lunar, lunisolar and solar calendars
-├── mesure-de-la-journee/    part II: sundials, water clocks
-├── album.html               photo gallery (CSS lightbox, `:target`)
-├── video.html
-├── quiz.html                quiz corrected in CSS (`:has` + `:checked`)
-├── bibliographie.html
-├── contact.html
-├── 404.html
-└── assets/
-    ├── css/
-    │   ├── base.css         fonts, theme variables, reset, typography
-    │   ├── layout.css       top bar, banner, content, side menu, footer
-    │   └── components.css   breadcrumb, figures, columns, cards, gallery, quiz…
-    ├── fonts/               Roboto, Droid Serif, Courgette (self-hosted)
-    ├── js/album.js          keyboard navigation of the lightbox
-    └── images/
-```
-
-The top bar, side menu and footer are duplicated in every page: a menu change has to be made in all
-HTML files.
+nginx serves `public/`. The styles are split into base, layout and components in
+`public/assets/css/`, and the fonts are self-hosted. The top bar, side menu and footer are duplicated
+in every page: a menu change has to be made in all HTML files.
 
 ## Deployment
 
